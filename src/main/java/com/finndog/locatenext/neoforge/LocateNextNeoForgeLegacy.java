@@ -11,13 +11,16 @@ package com.finndog.locatenext.neoforge;
 
 /*import com.finndog.locatenext.LocateNext;
 import com.finndog.locatenext.client.ClientStructureIndex;
+import com.finndog.locatenext.client.PieceHud;
 import com.finndog.locatenext.command.LocateNextCommand;
 import com.finndog.locatenext.net.NavStatePayload;
 import com.finndog.locatenext.net.NavigatePayload;
 import com.finndog.locatenext.net.Net;
+import com.finndog.locatenext.net.PiecePayload;
 import com.finndog.locatenext.net.SelectModPayload;
 import com.finndog.locatenext.net.StructureIndexPayload;
 import com.finndog.locatenext.server.NavigationManager;
+import com.finndog.locatenext.server.PieceTracker;
 import com.finndog.locatenext.server.Players;
 import com.finndog.locatenext.server.StructureCatalog;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,6 +29,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.TickEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlerEvent;
 import net.neoforged.neoforge.network.registration.IPayloadRegistrar;
 
@@ -37,6 +41,7 @@ public final class LocateNextNeoForgeLegacy {
 
         NeoForge.EVENT_BUS.addListener(LocateNextNeoForgeLegacy::onRegisterCommands);
         NeoForge.EVENT_BUS.addListener(LocateNextNeoForgeLegacy::onDatapackSync);
+        NeoForge.EVENT_BUS.addListener(LocateNextNeoForgeLegacy::onServerTick);
 
         LocateNext.LOGGER.info("LocateNext ready — /locatenext mod <modid>, then arrow keys.");
     }
@@ -48,19 +53,8 @@ public final class LocateNextNeoForgeLegacy {
         }
 
         registrar.play(NavigatePayload.ID, NavigatePayload::read, (payload, context) ->
-                context.workHandler().execute(() -> {
-                    ServerPlayer player = (ServerPlayer) context.player().orElseThrow();
-                    switch (payload.op()) {
-                        case NavigatePayload.OP_NEXT -> NavigationManager.step(player, 1);
-                        case NavigatePayload.OP_PREV -> NavigationManager.step(player, -1);
-                        case NavigatePayload.OP_GOTO -> NavigationManager.goTo(player, payload.index());
-                        case NavigatePayload.OP_HOME -> NavigationManager.home(player);
-                        case NavigatePayload.OP_VARIANT_NEXT -> NavigationManager.variantNext(player);
-                        case NavigatePayload.OP_VARIANT_PREV -> NavigationManager.variantPrev(player);
-                        default -> LocateNext.LOGGER.warn("Unknown navigate op {} from {}",
-                                payload.op(), player.getName().getString());
-                    }
-                }));
+                context.workHandler().execute(() ->
+                        NavigationManager.navigate((ServerPlayer) context.player().orElseThrow(), payload)));
 
         registrar.play(SelectModPayload.ID, SelectModPayload::read, (payload, context) ->
                 context.workHandler().execute(() ->
@@ -72,6 +66,17 @@ public final class LocateNextNeoForgeLegacy {
         registrar.play(NavStatePayload.ID, NavStatePayload::read, (payload, context) ->
                 context.workHandler().execute(() ->
                         ClientStructureIndex.acceptState(payload.namespace(), payload.index())));
+
+        // PieceHud has client-only imports, unlike ClientStructureIndex. That's still safe here:
+        // the JVM only resolves it when the handler runs, which is only ever on a client.
+        registrar.play(PiecePayload.ID, PiecePayload::read, (payload, context) ->
+                context.workHandler().execute(() -> PieceHud.accept(payload.structure(), payload.piece())));
+    }
+
+    private static void onServerTick(TickEvent.ServerTickEvent event) {
+        if (event.phase == TickEvent.Phase.END) {
+            PieceTracker.tick(event.getServer());
+        }
     }
 
     private static void onRegisterCommands(RegisterCommandsEvent event) {

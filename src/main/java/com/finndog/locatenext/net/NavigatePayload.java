@@ -41,6 +41,8 @@ public record NavigatePayload(int op, int index)
     public static final int OP_VARIANT_NEXT = 4;
     /** Back to the instance of that structure visited before this one. */
     public static final int OP_VARIANT_PREV = 5;
+    /** Turn the piece HUD on or off. */
+    public static final int OP_TOGGLE_PIECE_HUD = 6;
 
     public static final ResourceLocation ID = LocateNext.id("navigate");
 

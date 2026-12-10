@@ -2,6 +2,7 @@ package com.finndog.locatenext.server;
 
 import com.finndog.locatenext.LocateNext;
 import com.finndog.locatenext.net.NavStatePayload;
+import com.finndog.locatenext.net.NavigatePayload;
 import com.finndog.locatenext.net.Net;
 import com.finndog.locatenext.server.compat.MoogsPathsCompat;
 import com.mojang.datafixers.util.Pair;
@@ -82,6 +83,33 @@ public final class NavigationManager {
      */
     public static void markDirty(ServerPlayer player) {
         LocateNextSavedData.get(Players.server(player)).setDirty();
+    }
+
+    /** Every key and menu action from the client arrives here, whichever loader delivered it. */
+    public static void navigate(ServerPlayer player, NavigatePayload payload) {
+        switch (payload.op()) {
+            case NavigatePayload.OP_NEXT -> step(player, 1);
+            case NavigatePayload.OP_PREV -> step(player, -1);
+            case NavigatePayload.OP_GOTO -> goTo(player, payload.index());
+            case NavigatePayload.OP_HOME -> home(player);
+            case NavigatePayload.OP_VARIANT_NEXT -> variantNext(player);
+            case NavigatePayload.OP_VARIANT_PREV -> variantPrev(player);
+            case NavigatePayload.OP_TOGGLE_PIECE_HUD -> setPieceHud(player, !state(player).pieceHud());
+            // Entity#getName rather than the game profile: the profile accessor moved in 26.1,
+            // and this is only a log line.
+            default -> LocateNext.LOGGER.warn("Unknown navigate op {} from {}",
+                    payload.op(), player.getName().getString());
+        }
+    }
+
+    /** The HUD itself follows within a few ticks; see {@link PieceTracker}. */
+    public static void setPieceHud(ServerPlayer player, boolean enabled) {
+        state(player).setPieceHud(enabled);
+        markDirty(player);
+        Msg.info(player, Msg.dim("Piece HUD " + (enabled ? "on" : "off")
+                + " — " + (enabled
+                ? "shows the structure piece you're standing in."
+                : "hidden.")));
     }
 
     // ------------------------------------------------------------------ selection
@@ -187,7 +215,8 @@ public final class NavigationManager {
                 .append(Msg.dim(current == null ? "  (not started)" : "  " + current.getPath())));
         Msg.info(player, Msg.dim("radius " + state.radius() + " chunks"
                 + " | fresh-only " + (state.unexploredOnly() ? "on" : "off")
-                + " | auto-dimension " + (state.autoDimension() ? "on" : "off")));
+                + " | auto-dimension " + (state.autoDimension() ? "on" : "off")
+                + " | piece HUD " + (state.pieceHud() ? "on" : "off")));
     }
 
     // ------------------------------------------------------------------ navigation

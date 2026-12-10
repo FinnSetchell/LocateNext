@@ -163,6 +163,12 @@ public final class LocateNextCommand {
                                             : "only searches the dimension you're in.")));
                                 }))))
 
+                // Literal on/off rather than a bool(), so it reads as `/ln hud off`. setPieceHud saves
+                // the setting itself, since the toggle key reaches it without a command.
+                .then(Commands.literal("hud")
+                        .then(Commands.literal("on").executes(run(player -> NavigationManager.setPieceHud(player, true))))
+                        .then(Commands.literal("off").executes(run(player -> NavigationManager.setPieceHud(player, false)))))
+
                 .then(Commands.literal("clear").executes(run(player -> {
                     NavigationState state = NavigationManager.state(player);
                     state.clear();

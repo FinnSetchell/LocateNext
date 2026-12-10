@@ -78,12 +78,14 @@ public final class Net {
         //? if fabric && >=26.1 {
         /*PayloadTypeRegistry.clientboundPlay().register(StructureIndexPayload.TYPE, StructureIndexPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(NavStatePayload.TYPE, NavStatePayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(PiecePayload.TYPE, PiecePayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(NavigatePayload.TYPE, NavigatePayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(SelectModPayload.TYPE, SelectModPayload.CODEC);
         *///?}
         //? if fabric && >=1.20.5 && <26.1 {
         PayloadTypeRegistry.playS2C().register(StructureIndexPayload.TYPE, StructureIndexPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(NavStatePayload.TYPE, NavStatePayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(PiecePayload.TYPE, PiecePayload.CODEC);
         PayloadTypeRegistry.playC2S().register(NavigatePayload.TYPE, NavigatePayload.CODEC);
         PayloadTypeRegistry.playC2S().register(SelectModPayload.TYPE, SelectModPayload.CODEC);
         //?}
@@ -218,5 +220,58 @@ public final class Net {
             LocateNextForgeEventBus7.CHANNEL.send(payload, PacketDistributor.PLAYER.with(player));
         }
         *///?}
+    }
+
+    /**
+     * Unlike the other sends, reports whether the payload went out. The piece HUD only sends when
+     * its answer changes, so it must not record an answer as sent while the client can't yet take
+     * it: on 1.20.1 the client announces its channels a few ticks after joining.
+     */
+    public static boolean send(ServerPlayer player, PiecePayload payload) {
+        //? if fabric && >=1.20.5 {
+        if (ServerPlayNetworking.canSend(player, PiecePayload.TYPE)) {
+            ServerPlayNetworking.send(player, payload);
+            return true;
+        }
+        //?}
+        //? if fabric && <1.20.5 {
+        /*if (ServerPlayNetworking.canSend(player, PiecePayload.ID)) {
+            FriendlyByteBuf buf = PacketByteBufs.create();
+            payload.write(buf);
+            ServerPlayNetworking.send(player, PiecePayload.ID, buf);
+            return true;
+        }
+        *///?}
+        //? if neoforge && >=1.20.5 {
+        /*if (player.connection.hasChannel(PiecePayload.TYPE)) {
+            PacketDistributor.sendToPlayer(player, payload);
+            return true;
+        }
+        *///?}
+        //? if neoforge && <1.20.5 {
+        /*if (player.connection.isConnected(PiecePayload.ID)) {
+            PacketDistributor.PLAYER.with(player).send(payload);
+            return true;
+        }
+        *///?}
+        //? if forge && <1.20.4 {
+        /*if (LocateNextForgeLegacy.CHANNEL.isRemotePresent(player.connection.connection)) {
+            LocateNextForgeLegacy.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), payload);
+            return true;
+        }
+        *///?}
+        //? if forge && >=1.20.4 && <1.21.6 {
+        /*if (LocateNextForge.CHANNEL.isRemotePresent(player.connection.getConnection())) {
+            LocateNextForge.CHANNEL.send(payload, PacketDistributor.PLAYER.with(player));
+            return true;
+        }
+        *///?}
+        //? if forge && >=1.21.6 {
+        /*if (LocateNextForgeEventBus7.CHANNEL.isRemotePresent(player.connection.getConnection())) {
+            LocateNextForgeEventBus7.CHANNEL.send(payload, PacketDistributor.PLAYER.with(player));
+            return true;
+        }
+        *///?}
+        return false;
     }
 }

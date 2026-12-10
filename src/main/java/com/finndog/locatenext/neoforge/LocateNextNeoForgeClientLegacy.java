@@ -9,9 +9,11 @@ package com.finndog.locatenext.neoforge;
 
 /*import com.finndog.locatenext.LocateNext;
 import com.finndog.locatenext.client.LocateNextKeys;
+import com.finndog.locatenext.client.PieceHud;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.RegisterGuiOverlaysEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.event.TickEvent;
 
@@ -25,6 +27,11 @@ public final class LocateNextNeoForgeClientLegacy {
     public static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
         LocateNextKeys.create();
         LocateNextKeys.registerAll(event);
+    }
+
+    @SubscribeEvent
+    public static void onRegisterGuiOverlays(RegisterGuiOverlaysEvent event) {
+        PieceHud.registerLayer(event);
     }
 }
 

@@ -42,6 +42,7 @@ public final class NavigationState {
             Codec.INT.optionalFieldOf("radius", DEFAULT_RADIUS).forGetter(NavigationState::radius),
             Codec.BOOL.optionalFieldOf("unexploredOnly", true).forGetter(NavigationState::unexploredOnly),
             Codec.BOOL.optionalFieldOf("autoDimension", true).forGetter(NavigationState::autoDimension),
+            Codec.BOOL.optionalFieldOf("pieceHud", true).forGetter(NavigationState::pieceHud),
             ResourceLocation.CODEC.listOf().optionalFieldOf("visited", List.of())
                     .forGetter(state -> List.copyOf(state.visited)),
             Codec.unboundedMap(ResourceLocation.CODEC, VariantHistory.CODEC)
@@ -66,6 +67,11 @@ public final class NavigationState {
     private boolean unexploredOnly = true;
     /** Hop to the dimension a structure actually generates in instead of failing. */
     private boolean autoDimension = true;
+    /**
+     * Show the structure piece you're standing in on the HUD. Default on: it draws nothing outside
+     * a structure, and reading piece names while walking through one is what it's for.
+     */
+    private boolean pieceHud = true;
 
     private final Set<ResourceLocation> visited = new HashSet<>();
     /** Per-structure instance history, so â†‘/â†“ can walk variations of the same structure. */
@@ -78,7 +84,7 @@ public final class NavigationState {
     }
 
     private NavigationState(String namespace, int index, int radius, boolean unexploredOnly,
-                            boolean autoDimension, List<ResourceLocation> visited,
+                            boolean autoDimension, boolean pieceHud, List<ResourceLocation> visited,
                             Map<ResourceLocation, VariantHistory> variants,
                             Optional<ResourceKey<Level>> homeDimension, Optional<BlockPos> homePos) {
         this.namespace = namespace;
@@ -86,6 +92,7 @@ public final class NavigationState {
         this.radius = radius;
         this.unexploredOnly = unexploredOnly;
         this.autoDimension = autoDimension;
+        this.pieceHud = pieceHud;
         this.visited.addAll(visited);
         this.variants.putAll(variants);
         this.homeDimension = homeDimension.orElse(null);
@@ -221,6 +228,14 @@ public final class NavigationState {
 
     public void setAutoDimension(boolean autoDimension) {
         this.autoDimension = autoDimension;
+    }
+
+    public boolean pieceHud() {
+        return this.pieceHud;
+    }
+
+    public void setPieceHud(boolean pieceHud) {
+        this.pieceHud = pieceHud;
     }
 
     /** Recorded once, on the first teleport, so `/ln home` can undo a whole session of hopping. */

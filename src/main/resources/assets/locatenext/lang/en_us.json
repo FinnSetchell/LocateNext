@@ -5,6 +5,7 @@
   "key.locatenext.variant_next": "New instance of this structure",
   "key.locatenext.variant_prev": "Previous instance of this structure",
   "key.locatenext.screen": "Open LocateNext menu",
+  "key.locatenext.piece_hud": "Toggle structure piece HUD",
 
   "locatenext.screen.title": "LocateNext",
   "locatenext.screen.mods": "Mods",

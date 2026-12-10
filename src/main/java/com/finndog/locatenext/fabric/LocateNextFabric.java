@@ -4,15 +4,16 @@ package com.finndog.locatenext.fabric;
 
 import com.finndog.locatenext.LocateNext;
 import com.finndog.locatenext.command.LocateNextCommand;
-import com.finndog.locatenext.net.NavigatePayload;
 import com.finndog.locatenext.net.Net;
 import com.finndog.locatenext.net.StructureIndexPayload;
 import com.finndog.locatenext.server.NavigationManager;
+import com.finndog.locatenext.server.PieceTracker;
 import com.finndog.locatenext.server.Players;
 import com.finndog.locatenext.server.StructureCatalog;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -24,20 +25,7 @@ public final class LocateNextFabric implements ModInitializer {
         // Common to both sides, so registering here covers the client too.
         Net.registerTypes();
 
-        Net.onNavigate((player, payload) -> {
-            switch (payload.op()) {
-                case NavigatePayload.OP_NEXT -> NavigationManager.step(player, 1);
-                case NavigatePayload.OP_PREV -> NavigationManager.step(player, -1);
-                case NavigatePayload.OP_GOTO -> NavigationManager.goTo(player, payload.index());
-                case NavigatePayload.OP_HOME -> NavigationManager.home(player);
-                case NavigatePayload.OP_VARIANT_NEXT -> NavigationManager.variantNext(player);
-                case NavigatePayload.OP_VARIANT_PREV -> NavigationManager.variantPrev(player);
-                // Entity#getName rather than the game profile: the profile accessor moved in
-                // 26.1, and this is only a log line.
-                default -> LocateNext.LOGGER.warn("Unknown navigate op {} from {}",
-                        payload.op(), player.getName().getString());
-            }
-        });
+        Net.onNavigate(NavigationManager::navigate);
 
         Net.onSelectMod((player, payload) ->
                 NavigationManager.selectMod(player, payload.namespace()));
@@ -61,6 +49,8 @@ public final class LocateNextFabric implements ModInitializer {
                 refreshSelection(player);
             }
         });
+
+        ServerTickEvents.END_SERVER_TICK.register(PieceTracker::tick);
 
         // No SERVER_STOPPED cleanup: state lives in the world save now, and dropping it on stop
         // would defeat the point of saving it.

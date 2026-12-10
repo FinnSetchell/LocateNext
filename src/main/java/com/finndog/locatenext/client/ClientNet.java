@@ -2,6 +2,7 @@ package com.finndog.locatenext.client;
 
 import com.finndog.locatenext.net.NavStatePayload;
 import com.finndog.locatenext.net.NavigatePayload;
+import com.finndog.locatenext.net.PiecePayload;
 import com.finndog.locatenext.net.SelectModPayload;
 import com.finndog.locatenext.net.StructureIndexPayload;
 
@@ -43,7 +44,7 @@ import com.finndog.locatenext.forge.LocateNextForgeEventBus7;
  * The client half of networking. Same split as {@code Net}, kept in the client package so the
  * dedicated server never loads a class referencing {@code ClientPlayNetworking}.
  *
- * <p>{@link #onStructureIndex} and {@link #onNavState} are Fabric only — NeoForge registers its
+ * <p>{@link #onStructureIndex}, {@link #onNavState} and {@link #onPiece} are Fabric only — NeoForge registers its
  * client-bound handlers alongside the server-bound ones, from the NeoForge entrypoint's single
  * {@code RegisterPayloadHandlersEvent} listener. {@link #send} covers all three loaders, since
  * {@code ClientStructureIndex} calls it directly regardless of which one is active. Every loader
@@ -80,6 +81,21 @@ public final class ClientNet {
         /*ClientPlayNetworking.registerGlobalReceiver(NavStatePayload.ID,
                 (client, listener, buf, sender) -> {
                     NavStatePayload payload = NavStatePayload.read(buf);
+                    client.execute(() -> handler.accept(payload));
+                });
+        *///?}
+    }
+
+    /** Fabric only. */
+    public static void onPiece(Consumer<PiecePayload> handler) {
+        //? if fabric && >=1.20.5 {
+        ClientPlayNetworking.registerGlobalReceiver(PiecePayload.TYPE, (payload, context) ->
+                handler.accept(payload));
+        //?}
+        //? if fabric && <1.20.5 {
+        /*ClientPlayNetworking.registerGlobalReceiver(PiecePayload.ID,
+                (client, listener, buf, sender) -> {
+                    PiecePayload payload = PiecePayload.read(buf);
                     client.execute(() -> handler.accept(payload));
                 });
         *///?}

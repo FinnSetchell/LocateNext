@@ -59,6 +59,24 @@ On top of that, LocateNext keeps a per-structure history of everywhere it has se
 
 Turn it off with `/ln fresh false` to get plain vanilla "nearest wins" behaviour.
 
+## Which piece am I in?
+
+While you're inside a structure, the top-left corner shows its id and the piece you're standing
+in, and it updates as you walk from one piece to the next:
+
+```
+mvs:ship
+mvs:ship/deck_2
+```
+
+A jigsaw piece shows its template, the name you'd find it under in the mod. Other pieces show
+their piece type. Where pieces overlap, the smallest one containing you wins. Outside a structure
+nothing is drawn, and it hides with the rest of the HUD (F1) and while the debug screen is open.
+
+The server works this out, since structure pieces never reach the client, so it works on a
+dedicated server too. `/ln hud off` turns it off, or bind **Toggle structure piece HUD** under
+**LocateNext** in Controls; it ships unbound.
+
 ## It remembers where you were
 
 Your selected mod, your place in its list, your settings and every instance you've been sent to are
@@ -96,6 +114,7 @@ Two consequences worth knowing:
 | `radius <chunks>` | Search radius, default 100 (same as vanilla `/locate`) |
 | `fresh <true\|false>` | Only land on instances nobody has been sent to. Default **true** |
 | `autodim <true\|false>` | Hop to whichever dimension a structure belongs to. Default **true** |
+| `hud <on\|off>` | Show the structure piece you're standing in, top left. Default **on** |
 | `clear` | Drop the selection, history and saved home position |
 
 Mod Menu's config button opens the picker, if you have Mod Menu installed. It's a `compileOnly`

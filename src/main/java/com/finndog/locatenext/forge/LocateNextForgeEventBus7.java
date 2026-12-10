@@ -13,18 +13,23 @@ package com.finndog.locatenext.forge;
 
 /*import com.finndog.locatenext.LocateNext;
 import com.finndog.locatenext.client.ClientStructureIndex;
+import com.finndog.locatenext.client.PieceHud;
 import com.finndog.locatenext.command.LocateNextCommand;
 import com.finndog.locatenext.net.NavStatePayload;
 import com.finndog.locatenext.net.NavigatePayload;
 import com.finndog.locatenext.net.Net;
+import com.finndog.locatenext.net.PiecePayload;
 import com.finndog.locatenext.net.SelectModPayload;
 import com.finndog.locatenext.net.StructureIndexPayload;
 import com.finndog.locatenext.server.NavigationManager;
+import com.finndog.locatenext.server.PieceTracker;
 import com.finndog.locatenext.server.Players;
 import com.finndog.locatenext.server.StructureCatalog;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.client.event.AddGuiOverlayLayersEvent;
 import net.minecraftforge.event.OnDatapackSyncEvent;
 import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.network.ChannelBuilder;
 import net.minecraftforge.network.SimpleChannel;
@@ -57,6 +62,14 @@ public final class LocateNextForgeEventBus7 {
         // single-listener registration).
         RegisterCommandsEvent.BUS.addListener(this::onRegisterCommands);
         OnDatapackSyncEvent.BUS.addListener(this::onDatapackSync);
+        TickEvent.ServerTickEvent.Post.BUS.addListener(event -> PieceTracker.tick(event.server()));
+
+        // Client only, and here rather than in LocateNextForgeClientEventBus7: Forge fires this
+        // once, while the HUD is first built, which is after mods are constructed but before
+        // client setup, so a listener added at client setup would never hear it.
+        if (!Net.dedicatedServer()) {
+            AddGuiOverlayLayersEvent.BUS.addListener(PieceHud::registerLayer);
+        }
 
         if (net.minecraftforge.fml.loading.FMLEnvironment.dist == net.minecraftforge.api.distmarker.Dist.CLIENT) {
             LocateNextForgeClientEventBus7.init();
@@ -72,18 +85,8 @@ public final class LocateNextForgeEventBus7 {
                 .decoder(NavigatePayload::read)
                 .consumerMainThread((payload, context) -> {
                     ServerPlayer player = context.getSender();
-                    if (player == null) {
-                        return;
-                    }
-                    switch (payload.op()) {
-                        case NavigatePayload.OP_NEXT -> NavigationManager.step(player, 1);
-                        case NavigatePayload.OP_PREV -> NavigationManager.step(player, -1);
-                        case NavigatePayload.OP_GOTO -> NavigationManager.goTo(player, payload.index());
-                        case NavigatePayload.OP_HOME -> NavigationManager.home(player);
-                        case NavigatePayload.OP_VARIANT_NEXT -> NavigationManager.variantNext(player);
-                        case NavigatePayload.OP_VARIANT_PREV -> NavigationManager.variantPrev(player);
-                        default -> LocateNext.LOGGER.warn("Unknown navigate op {} from {}",
-                                payload.op(), player.getName().getString());
+                    if (player != null) {
+                        NavigationManager.navigate(player, payload);
                     }
                 })
                 .add();
@@ -105,10 +108,18 @@ public final class LocateNextForgeEventBus7 {
                 .consumerMainThread((payload, context) -> ClientStructureIndex.accept(payload.structures()))
                 .add();
 
-        CHANNEL.messageBuilder(NavStatePayload.class, id)
+        CHANNEL.messageBuilder(NavStatePayload.class, id++)
                 .encoder(NavStatePayload::write)
                 .decoder(NavStatePayload::read)
                 .consumerMainThread((payload, context) -> ClientStructureIndex.acceptState(payload.namespace(), payload.index()))
+                .add();
+
+        // PieceHud has client-only imports, unlike ClientStructureIndex. That's still safe here:
+        // the JVM only resolves it when the handler runs, which is only ever on a client.
+        CHANNEL.messageBuilder(PiecePayload.class, id)
+                .encoder(PiecePayload::write)
+                .decoder(PiecePayload::read)
+                .consumerMainThread((payload, context) -> PieceHud.accept(payload.structure(), payload.piece()))
                 .add();
     }
 

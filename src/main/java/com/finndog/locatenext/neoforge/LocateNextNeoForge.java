@@ -8,13 +8,16 @@ package com.finndog.locatenext.neoforge;
 
 /*import com.finndog.locatenext.LocateNext;
 import com.finndog.locatenext.client.ClientStructureIndex;
+import com.finndog.locatenext.client.PieceHud;
 import com.finndog.locatenext.command.LocateNextCommand;
 import com.finndog.locatenext.net.NavStatePayload;
 import com.finndog.locatenext.net.NavigatePayload;
 import com.finndog.locatenext.net.Net;
+import com.finndog.locatenext.net.PiecePayload;
 import com.finndog.locatenext.net.SelectModPayload;
 import com.finndog.locatenext.net.StructureIndexPayload;
 import com.finndog.locatenext.server.NavigationManager;
+import com.finndog.locatenext.server.PieceTracker;
 import com.finndog.locatenext.server.Players;
 import com.finndog.locatenext.server.StructureCatalog;
 import net.minecraft.server.level.ServerPlayer;
@@ -23,6 +26,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
@@ -39,6 +43,7 @@ public final class LocateNextNeoForge {
 
         NeoForge.EVENT_BUS.addListener(LocateNextNeoForge::onRegisterCommands);
         NeoForge.EVENT_BUS.addListener(LocateNextNeoForge::onDatapackSync);
+        NeoForge.EVENT_BUS.addListener(LocateNextNeoForge::onServerTick);
 
         LocateNext.LOGGER.info("LocateNext ready — /locatenext mod <modid>, then arrow keys.");
     }
@@ -49,19 +54,8 @@ public final class LocateNextNeoForge {
             registrar = registrar.optional();
         }
 
-        registrar.playToServer(NavigatePayload.TYPE, NavigatePayload.CODEC, (payload, context) -> {
-            ServerPlayer player = (ServerPlayer) context.player();
-            switch (payload.op()) {
-                case NavigatePayload.OP_NEXT -> NavigationManager.step(player, 1);
-                case NavigatePayload.OP_PREV -> NavigationManager.step(player, -1);
-                case NavigatePayload.OP_GOTO -> NavigationManager.goTo(player, payload.index());
-                case NavigatePayload.OP_HOME -> NavigationManager.home(player);
-                case NavigatePayload.OP_VARIANT_NEXT -> NavigationManager.variantNext(player);
-                case NavigatePayload.OP_VARIANT_PREV -> NavigationManager.variantPrev(player);
-                default -> LocateNext.LOGGER.warn("Unknown navigate op {} from {}",
-                        payload.op(), player.getName().getString());
-            }
-        });
+        registrar.playToServer(NavigatePayload.TYPE, NavigatePayload.CODEC, (payload, context) ->
+                NavigationManager.navigate((ServerPlayer) context.player(), payload));
 
         registrar.playToServer(SelectModPayload.TYPE, SelectModPayload.CODEC, (payload, context) ->
                 NavigationManager.selectMod((ServerPlayer) context.player(), payload.namespace()));
@@ -71,6 +65,15 @@ public final class LocateNextNeoForge {
 
         registrar.playToClient(NavStatePayload.TYPE, NavStatePayload.CODEC, (payload, context) ->
                 ClientStructureIndex.acceptState(payload.namespace(), payload.index()));
+
+        // PieceHud has client-only imports, unlike ClientStructureIndex. That's still safe here:
+        // the JVM only resolves it when the handler runs, which is only ever on a client.
+        registrar.playToClient(PiecePayload.TYPE, PiecePayload.CODEC, (payload, context) ->
+                PieceHud.accept(payload.structure(), payload.piece()));
+    }
+
+    private static void onServerTick(ServerTickEvent.Post event) {
+        PieceTracker.tick(event.getServer());
     }
 
     private static void onRegisterCommands(RegisterCommandsEvent event) {

@@ -10,7 +10,9 @@ package com.finndog.locatenext.forge;
 
 /*import com.finndog.locatenext.LocateNext;
 import com.finndog.locatenext.client.LocateNextKeys;
+import com.finndog.locatenext.client.PieceHud;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -26,6 +28,11 @@ public final class LocateNextForgeClientLegacy {
     public static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
         LocateNextKeys.create();
         LocateNextKeys.registerAll(event);
+    }
+
+    @SubscribeEvent
+    public static void onRegisterGuiOverlays(RegisterGuiOverlaysEvent event) {
+        PieceHud.registerLayer(event);
     }
 }
 

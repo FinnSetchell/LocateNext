@@ -55,6 +55,7 @@ public final class LocateNextKeys {
     private static KeyMapping variantNext;
     private static KeyMapping variantPrev;
     private static KeyMapping menu;
+    private static KeyMapping pieceHud;
 
     private LocateNextKeys() {
     }
@@ -76,6 +77,8 @@ public final class LocateNextKeys {
     private static final int KEY_DOWN = GLFW.GLFW_KEY_DOWN;
     private static final int KEY_BACKSLASH = GLFW.GLFW_KEY_BACKSLASH;
     //?}
+    /** The piece HUD toggle ships unbound: the command covers it, and every free key is someone's. */
+    private static final int UNBOUND = InputConstants.UNKNOWN.getValue();
 
     //? if fabric {
     public static void register() {
@@ -84,6 +87,7 @@ public final class LocateNextKeys {
         variantNext = bind("key.locatenext.variant_next", KEY_UP);
         variantPrev = bind("key.locatenext.variant_prev", KEY_DOWN);
         menu = bind("key.locatenext.screen", KEY_BACKSLASH);
+        pieceHud = bind("key.locatenext.piece_hud", UNBOUND);
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> tick());
     }
@@ -111,6 +115,7 @@ public final class LocateNextKeys {
         variantNext = new KeyMapping("key.locatenext.variant_next", KEY_TYPE, KEY_UP, CATEGORY);
         variantPrev = new KeyMapping("key.locatenext.variant_prev", KEY_TYPE, KEY_DOWN, CATEGORY);
         menu = new KeyMapping("key.locatenext.screen", KEY_TYPE, KEY_BACKSLASH, CATEGORY);
+        pieceHud = new KeyMapping("key.locatenext.piece_hud", KEY_TYPE, UNBOUND, CATEGORY);
     }
 
     public static void registerAll(RegisterKeyMappingsEvent event) {
@@ -119,6 +124,7 @@ public final class LocateNextKeys {
         event.register(variantNext);
         event.register(variantPrev);
         event.register(menu);
+        event.register(pieceHud);
     }
     *///?}
 
@@ -129,6 +135,7 @@ public final class LocateNextKeys {
         variantNext = new KeyMapping("key.locatenext.variant_next", KEY_TYPE, KEY_UP, CATEGORY);
         variantPrev = new KeyMapping("key.locatenext.variant_prev", KEY_TYPE, KEY_DOWN, CATEGORY);
         menu = new KeyMapping("key.locatenext.screen", KEY_TYPE, KEY_BACKSLASH, CATEGORY);
+        pieceHud = new KeyMapping("key.locatenext.piece_hud", KEY_TYPE, UNBOUND, CATEGORY);
     }
 
     public static void registerAll(RegisterKeyMappingsEvent event) {
@@ -137,6 +144,7 @@ public final class LocateNextKeys {
         event.register(variantNext);
         event.register(variantPrev);
         event.register(menu);
+        event.register(pieceHud);
     }
     *///?}
 
@@ -164,6 +172,9 @@ public final class LocateNextKeys {
         }
         while (variantPrev.consumeClick()) {
             ClientStructureIndex.navigate(NavigatePayload.OP_VARIANT_PREV);
+        }
+        while (pieceHud.consumeClick()) {
+            ClientStructureIndex.navigate(NavigatePayload.OP_TOGGLE_PIECE_HUD);
         }
         if (menu.consumeClick()) {
             //? if >=26.1 {
