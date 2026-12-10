@@ -336,6 +336,8 @@ loomx.loom_version = "1.19.7"
 deps.fabric_loader = "0.20.1"
 mod.mc_compat = "~26.4"
 deps.fabric_api = "0.169.3+26.4"
+# Unlike 26.2 and 26.3's, Mod Menu's 26.4 build uses the game's own names, so the integration
+# compiles again. Its class has a matching >=26.4 condition in LocateNextModMenu.
 deps.modmenu = "22.0.0-rc.1"
 
 # Built against the instance's own build, the first 26.4 beta, so the jar references nothing newer.
