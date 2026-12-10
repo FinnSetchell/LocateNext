@@ -58,6 +58,10 @@ public final class LocateNextForgeEventBus7 {
         RegisterCommandsEvent.BUS.addListener(this::onRegisterCommands);
         OnDatapackSyncEvent.BUS.addListener(this::onDatapackSync);
 
+        if (net.minecraftforge.fml.loading.FMLEnvironment.dist == net.minecraftforge.api.distmarker.Dist.CLIENT) {
+            LocateNextForgeClientEventBus7.init();
+        }
+
         LocateNext.LOGGER.info("LocateNext ready — /locatenext mod <modid>, then arrow keys.");
     }
 
