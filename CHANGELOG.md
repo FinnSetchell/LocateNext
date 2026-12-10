@@ -1,6 +1,9 @@
 # Changelog
 
-## [Unreleased]
+## [1.8.0] - 2026-12-10
+
+### Added
+- Support for Minecraft 26.4 on Fabric, NeoForge and Forge
 
 ### Fixed
 - No more "Couldn't load locatenext pack metadata" error in the log on Minecraft 1.21.9 and newer

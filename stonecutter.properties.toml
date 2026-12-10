@@ -9,7 +9,7 @@ mod.name = "LocateNext"
 # Artifact stem for the fleet filename convention {ModName}-{loader}-{mc}-{version}.jar.
 mod.archive_name = "LocateNext"
 mod.group = "com.finndog.locatenext"
-mod.version = "1.7.0"
+mod.version = "1.8.0"
 mod.author = "FinnSetchell"
 mod.license = "MIT"
 mod.description = "A structure-testing dev tool: pick a mod, then arrow-key your way through every structure it adds, locating and teleporting to each in turn."
@@ -321,3 +321,32 @@ mod.mc_compat = "[26.3, 26.4)"
 deps.neo_loader = "26.3.0.1-beta"
 deps.neo_min = "26.3.0.0-beta"
 deps.fml_range = "[4,)"
+
+# ------------------------------------------------------------------ 26.4 (Java 25, unobfuscated)
+# Resource pack format 104, data pack format 129. pack.mcmeta's max_format has to reach the data one.
+["26.4"]
+mod.mc_releases = ["26.4"]
+mod.pack_format = "104"
+mod.java = "25"
+
+# Loom 1.17 cannot read 26.4's LWJGL version, so this node takes a later Loom, which needs Gradle 9.8.
+[fabric."26.4"]
+loomx.loom_version = "1.19.7"
+# Fabric API for 26.4 needs loader 0.20 to run. Only the dev game's loader; the jar's floor stays mod.loader_min.
+deps.fabric_loader = "0.20.1"
+mod.mc_compat = "~26.4"
+deps.fabric_api = "0.169.3+26.4"
+deps.modmenu = "22.0.0-rc.1"
+
+# Built against the instance's own build, the first 26.4 beta, so the jar references nothing newer.
+[neoforge."26.4"]
+mod.mc_compat = "[26.4, 26.5)"
+deps.neo_loader = "26.4.0.0-beta"
+deps.neo_min = "26.4.0.0-beta"
+deps.fml_range = "[4,)"
+
+# Forge's 67.x line, on the same EventBus 7 API as 1.21.11 to 26.2 (see forge/LocateNextForgeEventBus7).
+[forge."26.4"]
+mod.mc_compat = "[26.4, 26.5)"
+deps.forge_version = "67.0.0"
+deps.forge_min = "67"

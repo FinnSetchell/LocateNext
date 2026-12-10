@@ -5,6 +5,7 @@ import com.finndog.locatenext.server.NavigationManager;
 import com.finndog.locatenext.server.NavigationState;
 import com.finndog.locatenext.server.StructureCatalog;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -15,7 +16,6 @@ import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.function.BiConsumer;
@@ -25,12 +25,49 @@ public final class LocateNextCommand {
     /** Operators only — every branch teleports or stalls the server. */
     private static final int PERMISSION_LEVEL = 2;
 
+    // From 26.4 a suggestion has to be one of the game's own kinds; this one asks the server.
+    //? if >=26.4 {
+    /*private static final SuggestionProvider<CommandSourceStack> MOD_IDS =
+            net.minecraft.commands.suggestions.SuggestionProviders.serverOnly((server, context, builder) ->
+                    net.minecraft.commands.suggestions.SuggestionContext.suggest(
+                            StructureCatalog.byNamespace(server).keySet(), builder));
+    *///?} else {
     private static final SuggestionProvider<CommandSourceStack> MOD_IDS = (context, builder) ->
-            SharedSuggestionProvider.suggest(
+            net.minecraft.commands.SharedSuggestionProvider.suggest(
                     StructureCatalog.byNamespace(context.getSource().getServer()).keySet(), builder);
+    //?}
 
     private LocateNextCommand() {
     }
+
+    // From 26.4 a command argument has to be one of the game's own types. A plain Brigadier one
+    // is refused when the commands are built, which stops the whole server from loading. Both
+    // parse to the same String, Integer or Boolean, so Brigadier's getters still read them.
+    //? if >=26.4 {
+    /*private static ArgumentType<String> word() {
+        return net.minecraft.commands.arguments.StringArgument.word();
+    }
+
+    private static ArgumentType<Integer> integer(int min, int max) {
+        return net.minecraft.commands.arguments.IntegerArgument.integer(min, max);
+    }
+
+    private static ArgumentType<Boolean> bool() {
+        return net.minecraft.commands.arguments.BooleanArgument.bool();
+    }
+    *///?} else {
+    private static ArgumentType<String> word() {
+        return StringArgumentType.word();
+    }
+
+    private static ArgumentType<Integer> integer(int min, int max) {
+        return IntegerArgumentType.integer(min, max);
+    }
+
+    private static ArgumentType<Boolean> bool() {
+        return BoolArgumentType.bool();
+    }
+    //?}
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         LiteralCommandNode<CommandSourceStack> root = dispatcher.register(build());
@@ -42,13 +79,19 @@ public final class LocateNextCommand {
 
     /**
      * 1.21.11 replaced the numeric permission levels with a PermissionSet; LEVEL_GAMEMASTERS is
-     * the named equivalent of the old level 2.
+     * the named equivalent of the old level 2. 26.4 moved it to CommandPermissionLevels.
      */
-    //? if >=1.21.11 {
+    //? if >=26.4 {
+    /*private static java.util.function.Predicate<CommandSourceStack> operatorOnly() {
+        return Commands.hasPermission(net.minecraft.commands.CommandPermissionLevels.LEVEL_GAMEMASTERS);
+    }
+    *///?}
+    //? if >=1.21.11 && <26.4 {
     /*private static java.util.function.Predicate<CommandSourceStack> operatorOnly() {
         return Commands.hasPermission(Commands.LEVEL_GAMEMASTERS);
     }
-    *///?} else {
+    *///?}
+    //? if <1.21.11 {
     private static java.util.function.Predicate<CommandSourceStack> operatorOnly() {
         return source -> source.hasPermission(PERMISSION_LEVEL);
     }
@@ -60,7 +103,7 @@ public final class LocateNextCommand {
                 .executes(run(NavigationManager::status))
 
                 .then(Commands.literal("mod")
-                        .then(Commands.argument("modid", StringArgumentType.word())
+                        .then(Commands.argument("modid", word())
                                 .suggests(MOD_IDS)
                                 .executes(context -> {
                                     ServerPlayer player = context.getSource().getPlayerOrException();
@@ -82,7 +125,7 @@ public final class LocateNextCommand {
                 .then(Commands.literal("sweep").executes(run(NavigationManager::sweep)))
 
                 .then(Commands.literal("goto")
-                        .then(Commands.argument("index", IntegerArgumentType.integer(1))
+                        .then(Commands.argument("index", integer(1, Integer.MAX_VALUE))
                                 .executes(context -> {
                                     ServerPlayer player = context.getSource().getPlayerOrException();
                                     // Chat and /list are 1-based; the cursor is 0-based.
@@ -91,7 +134,7 @@ public final class LocateNextCommand {
                                 })))
 
                 .then(Commands.literal("radius")
-                        .then(Commands.argument("chunks", IntegerArgumentType.integer(1, 2000))
+                        .then(Commands.argument("chunks", integer(1, 2000))
                                 .executes(setting((player, context) -> {
                                     int chunks = IntegerArgumentType.getInteger(context, "chunks");
                                     NavigationManager.state(player).setRadius(chunks);
@@ -99,7 +142,7 @@ public final class LocateNextCommand {
                                 }))))
 
                 .then(Commands.literal("fresh")
-                        .then(Commands.argument("enabled", BoolArgumentType.bool())
+                        .then(Commands.argument("enabled", bool())
                                 .executes(setting((player, context) -> {
                                     boolean enabled = BoolArgumentType.getBool(context, "enabled");
                                     NavigationManager.state(player).setUnexploredOnly(enabled);
@@ -110,7 +153,7 @@ public final class LocateNextCommand {
                                 }))))
 
                 .then(Commands.literal("autodim")
-                        .then(Commands.argument("enabled", BoolArgumentType.bool())
+                        .then(Commands.argument("enabled", bool())
                                 .executes(setting((player, context) -> {
                                     boolean enabled = BoolArgumentType.getBool(context, "enabled");
                                     NavigationManager.state(player).setAutoDimension(enabled);

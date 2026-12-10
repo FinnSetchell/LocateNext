@@ -59,16 +59,17 @@ public final class LocateNextKeys {
     private LocateNextKeys() {
     }
 
-    //? if fabric {
-    // 26.3 dropped GLFW's raw key codes for InputConstants' own KEY_* constants; see the import
-    // note above.
+    // 26.3 dropped GLFW's raw key codes for InputConstants' own KEY_* constants and renamed the
+    // KEYSYM key type to KEYBOARD; see the import note above. Shared by every loader below.
     //? if >=26.3 {
-    /*private static final int KEY_RIGHT = InputConstants.KEY_RIGHT;
+    /*private static final InputConstants.Type KEY_TYPE = InputConstants.Type.KEYBOARD;
+    private static final int KEY_RIGHT = InputConstants.KEY_RIGHT;
     private static final int KEY_LEFT = InputConstants.KEY_LEFT;
     private static final int KEY_UP = InputConstants.KEY_UP;
     private static final int KEY_DOWN = InputConstants.KEY_DOWN;
     private static final int KEY_BACKSLASH = InputConstants.KEY_BACKSLASH;
     *///?} else {
+    private static final InputConstants.Type KEY_TYPE = InputConstants.Type.KEYSYM;
     private static final int KEY_RIGHT = GLFW.GLFW_KEY_RIGHT;
     private static final int KEY_LEFT = GLFW.GLFW_KEY_LEFT;
     private static final int KEY_UP = GLFW.GLFW_KEY_UP;
@@ -76,6 +77,7 @@ public final class LocateNextKeys {
     private static final int KEY_BACKSLASH = GLFW.GLFW_KEY_BACKSLASH;
     //?}
 
+    //? if fabric {
     public static void register() {
         next = bind("key.locatenext.next", KEY_RIGHT);
         prev = bind("key.locatenext.prev", KEY_LEFT);
@@ -86,34 +88,29 @@ public final class LocateNextKeys {
         ClientTickEvents.END_CLIENT_TICK.register(client -> tick());
     }
 
-    // Three independent, mutually exclusive conditions rather than an if/elif/else chain; see
-    // the same note on LocateNextSavedData#get.
+    // Independent, mutually exclusive conditions rather than an if/elif/else chain; see the same
+    // note on LocateNextSavedData#get.
     private static KeyMapping bind(String translationKey, int key) {
-        //? if >=26.3 {
-        /*return KeyMappingHelper.registerKeyMapping(
-                new KeyMapping(translationKey, InputConstants.Type.KEYBOARD, key, CATEGORY));
-        *///?}
-        //? if >=26.1 && <26.3 {
-        /*return KeyMappingHelper.registerKeyMapping(
-                new KeyMapping(translationKey, InputConstants.Type.KEYSYM, key, CATEGORY));
+        //? if >=26.1 {
+        /*return KeyMappingHelper.registerKeyMapping(new KeyMapping(translationKey, KEY_TYPE, key, CATEGORY));
         *///?}
         //? if <26.1 {
-        return KeyBindingHelper.registerKeyBinding(
-                new KeyMapping(translationKey, InputConstants.Type.KEYSYM, key, CATEGORY));
+        return KeyBindingHelper.registerKeyBinding(new KeyMapping(translationKey, KEY_TYPE, key, CATEGORY));
         //?}
     }
     //?}
 
-    // Split into two sibling blocks rather than nesting a >=26.3 marker inside this one; Stonecutter
-    // does not resolve //? markers nested inside another conditional's commented-out region (see the
-    // neoforge/ entrypoint files for the same rule applied to whole classes).
-    //? if neoforge && <26.3 {
+    // NeoForge and Forge register the same way, through their own RegisterKeyMappingsEvent types
+    // (see the imports above). Two sibling blocks rather than one `||` condition, and no //? markers
+    // inside them: Stonecutter does not resolve markers nested inside another conditional's
+    // commented-out region (see the neoforge/ entrypoint files for the same rule).
+    //? if neoforge {
     /*public static void create() {
-        next = new KeyMapping("key.locatenext.next", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT, CATEGORY);
-        prev = new KeyMapping("key.locatenext.prev", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT, CATEGORY);
-        variantNext = new KeyMapping("key.locatenext.variant_next", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UP, CATEGORY);
-        variantPrev = new KeyMapping("key.locatenext.variant_prev", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_DOWN, CATEGORY);
-        menu = new KeyMapping("key.locatenext.screen", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_BACKSLASH, CATEGORY);
+        next = new KeyMapping("key.locatenext.next", KEY_TYPE, KEY_RIGHT, CATEGORY);
+        prev = new KeyMapping("key.locatenext.prev", KEY_TYPE, KEY_LEFT, CATEGORY);
+        variantNext = new KeyMapping("key.locatenext.variant_next", KEY_TYPE, KEY_UP, CATEGORY);
+        variantPrev = new KeyMapping("key.locatenext.variant_prev", KEY_TYPE, KEY_DOWN, CATEGORY);
+        menu = new KeyMapping("key.locatenext.screen", KEY_TYPE, KEY_BACKSLASH, CATEGORY);
     }
 
     public static void registerAll(RegisterKeyMappingsEvent event) {
@@ -125,37 +122,13 @@ public final class LocateNextKeys {
     }
     *///?}
 
-    // 26.3 dropped GLFW entirely and renamed InputConstants.Type.KEYSYM to KEYBOARD; see the
-    // import note above.
-    //? if neoforge && >=26.3 {
-    /*public static void create() {
-        next = new KeyMapping("key.locatenext.next", InputConstants.Type.KEYBOARD, InputConstants.KEY_RIGHT, CATEGORY);
-        prev = new KeyMapping("key.locatenext.prev", InputConstants.Type.KEYBOARD, InputConstants.KEY_LEFT, CATEGORY);
-        variantNext = new KeyMapping("key.locatenext.variant_next", InputConstants.Type.KEYBOARD, InputConstants.KEY_UP, CATEGORY);
-        variantPrev = new KeyMapping("key.locatenext.variant_prev", InputConstants.Type.KEYBOARD, InputConstants.KEY_DOWN, CATEGORY);
-        menu = new KeyMapping("key.locatenext.screen", InputConstants.Type.KEYBOARD, InputConstants.KEY_BACKSLASH, CATEGORY);
-    }
-
-    public static void registerAll(RegisterKeyMappingsEvent event) {
-        event.register(next);
-        event.register(prev);
-        event.register(variantNext);
-        event.register(variantPrev);
-        event.register(menu);
-    }
-    *///?}
-
-    // Identical body to the NeoForge block above — Forge's own RegisterKeyMappingsEvent registers
-    // the same way, just imported from a different package (see the imports above). Kept as its
-    // own block rather than widening the neoforge condition to avoid relying on unproven `||`
-    // support in Stonecutter's condition grammar.
     //? if forge {
     /*public static void create() {
-        next = new KeyMapping("key.locatenext.next", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT, CATEGORY);
-        prev = new KeyMapping("key.locatenext.prev", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT, CATEGORY);
-        variantNext = new KeyMapping("key.locatenext.variant_next", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UP, CATEGORY);
-        variantPrev = new KeyMapping("key.locatenext.variant_prev", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_DOWN, CATEGORY);
-        menu = new KeyMapping("key.locatenext.screen", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_BACKSLASH, CATEGORY);
+        next = new KeyMapping("key.locatenext.next", KEY_TYPE, KEY_RIGHT, CATEGORY);
+        prev = new KeyMapping("key.locatenext.prev", KEY_TYPE, KEY_LEFT, CATEGORY);
+        variantNext = new KeyMapping("key.locatenext.variant_next", KEY_TYPE, KEY_UP, CATEGORY);
+        variantPrev = new KeyMapping("key.locatenext.variant_prev", KEY_TYPE, KEY_DOWN, CATEGORY);
+        menu = new KeyMapping("key.locatenext.screen", KEY_TYPE, KEY_BACKSLASH, CATEGORY);
     }
 
     public static void registerAll(RegisterKeyMappingsEvent event) {

@@ -46,6 +46,7 @@ stonecutter {
         match("26.1.2", "fabric")
         match("26.2", "fabric")
         match("26.3", "fabric")
+        match("26.4", "fabric")
 
         // NeoForge nodes. 1.20.4 is the earliest one NeoForge itself supports — it forked from
         // Forge at 1.20.4, so there is no `net.neoforged:neoforge` artifact below it.
@@ -60,6 +61,7 @@ stonecutter {
         match("26.1.2", "neoforge")
         match("26.2", "neoforge")
         match("26.3", "neoforge")
+        match("26.4", "neoforge")
 
         // Forge nodes. Unlike NeoForge, Forge (net.minecraftforge) never stopped publishing for
         // its own version line after the NeoForge fork, so it covers the same range Fabric does.
@@ -85,6 +87,7 @@ stonecutter {
         // through the plain ForgeGradle 7 script rather than the legacy reobfuscating one.
         match("26.1.2", "forge")
         match("26.2", "forge")
+        match("26.4", "forge")
 
         vcsVersion = "1.21.1-fabric"
     }

@@ -13,7 +13,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -156,12 +155,21 @@ public final class LocateNextScreen extends Screen {
 
     // 26.1 moved screens to a build-a-render-state model: the per-frame entry point is
     // extractRenderState rather than render. The body is unchanged — the extractor still takes
-    // the same immediate-style draw calls.
+    // the same immediate-style draw calls. 26.4 dropped the mouse and tick parameters; the
+    // extractor carries the mouse position instead. Independent conditions rather than an elif
+    // chain; see the note on LocateNextSavedData#get.
     @Override
-    //? if >=26.1 {
+    //? if >=26.4 {
+    /*public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+    *///?}
+    //? if >=26.1 && <26.4 {
     /*public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-    *///?} else {
+    *///?}
+    //? if <26.1 {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
     //?}
@@ -399,6 +407,6 @@ public final class LocateNextScreen extends Screen {
     }
 
     private int clampScroll(int scroll, int size) {
-        return Mth.clamp(scroll, 0, Math.max(0, size - this.visibleRows));
+        return Math.min(Math.max(scroll, 0), Math.max(0, size - this.visibleRows));
     }
 }

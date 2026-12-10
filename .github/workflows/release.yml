@@ -103,9 +103,9 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          # The JVM that RUNS Gradle. Stonecutter 0.9.x refuses to resolve below 21, which is
-          # a separate number from a node's bytecode target (mod.java in the toml).
-          java-version: '21'
+          # The JVM that RUNS Gradle, a separate number from a node's bytecode target (mod.java in
+          # the toml). 25, because the Loom that 26.4's Fabric node needs will not load on less.
+          java-version: '25'
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
