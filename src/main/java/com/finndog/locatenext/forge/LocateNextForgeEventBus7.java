@@ -26,7 +26,6 @@ import com.finndog.locatenext.server.PieceTracker;
 import com.finndog.locatenext.server.Players;
 import com.finndog.locatenext.server.StructureCatalog;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.client.event.AddGuiOverlayLayersEvent;
 import net.minecraftforge.event.OnDatapackSyncEvent;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
@@ -63,13 +62,6 @@ public final class LocateNextForgeEventBus7 {
         RegisterCommandsEvent.BUS.addListener(this::onRegisterCommands);
         OnDatapackSyncEvent.BUS.addListener(this::onDatapackSync);
         TickEvent.ServerTickEvent.Post.BUS.addListener(event -> PieceTracker.tick(event.server()));
-
-        // Client only, and here rather than in LocateNextForgeClientEventBus7: Forge fires this
-        // once, while the HUD is first built, which is after mods are constructed but before
-        // client setup, so a listener added at client setup would never hear it.
-        if (!Net.dedicatedServer()) {
-            AddGuiOverlayLayersEvent.BUS.addListener(PieceHud::registerLayer);
-        }
 
         if (net.minecraftforge.fml.loading.FMLEnvironment.dist == net.minecraftforge.api.distmarker.Dist.CLIENT) {
             LocateNextForgeClientEventBus7.init();
