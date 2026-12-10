@@ -1,5 +1,6 @@
 package com.finndog.locatenext.server;
 
+import com.finndog.locatenext.command.LocateNextCommand;
 import com.finndog.locatenext.net.Net;
 import com.finndog.locatenext.net.PiecePayload;
 import it.unimi.dsi.fastutil.longs.LongSet;
@@ -56,7 +57,10 @@ public final class PieceTracker {
             return;
         }
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            PiecePayload now = NavigationManager.state(player).pieceHud() ? locate(player) : PiecePayload.NONE;
+            // Only for players who could use the commands: a server that installs LocateNext for
+            // its operators shouldn't show everyone else what structure they're standing in.
+            boolean shown = NavigationManager.state(player).pieceHud() && LocateNextCommand.canUse(player);
+            PiecePayload now = shown ? locate(player) : PiecePayload.NONE;
             if (!now.equals(SENT.get(player)) && Net.send(player, now)) {
                 SENT.put(player, now);
             }

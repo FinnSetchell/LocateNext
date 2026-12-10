@@ -97,6 +97,11 @@ public final class LocateNextCommand {
     }
     //?}
 
+    /** Whether the player may use LocateNext at all, by the same test as its commands. */
+    public static boolean canUse(ServerPlayer player) {
+        return operatorOnly().test(player.createCommandSourceStack());
+    }
+
     private static LiteralArgumentBuilder<CommandSourceStack> build() {
         return Commands.literal("locatenext")
                 .requires(operatorOnly())

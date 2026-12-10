@@ -74,8 +74,8 @@ their piece type. Where pieces overlap, the smallest one containing you wins. Ou
 nothing is drawn, and it hides with the rest of the HUD (F1) and while the debug screen is open.
 
 The server works this out, since structure pieces never reach the client, so it works on a
-dedicated server too. `/ln hud off` turns it off, or bind **Toggle structure piece HUD** under
-**LocateNext** in Controls; it ships unbound.
+dedicated server too, and like the commands it's only for operators. `/ln hud off` turns it off,
+or bind **Toggle structure piece HUD** under **LocateNext** in Controls; it ships unbound.
 
 ## It remembers where you were
 
