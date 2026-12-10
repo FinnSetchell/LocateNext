@@ -7,6 +7,7 @@
 
 ### Fixed
 - No more "Couldn't load locatenext pack metadata" error in the log on Minecraft 1.21.9 and newer
+- On Forge 1.21.11 and newer, LocateNext's keys now show in Controls so you can change them
 
 ---
 
