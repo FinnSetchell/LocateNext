@@ -87,6 +87,7 @@ stonecutter {
         // through the plain ForgeGradle 7 script rather than the legacy reobfuscating one.
         match("26.1.2", "forge")
         match("26.2", "forge")
+        match("26.3", "forge")
         match("26.4", "forge")
 
         vcsVersion = "1.21.1-fabric"

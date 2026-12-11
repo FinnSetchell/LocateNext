@@ -9,7 +9,7 @@ mod.name = "LocateNext"
 # Artifact stem for the fleet filename convention {ModName}-{loader}-{mc}-{version}.jar.
 mod.archive_name = "LocateNext"
 mod.group = "com.finndog.locatenext"
-mod.version = "1.9.0"
+mod.version = "1.9.1"
 mod.author = "FinnSetchell"
 mod.license = "MIT"
 mod.description = "A structure-testing dev tool: pick a mod, then arrow-key your way through every structure it adds, locating and teleporting to each in turn."
@@ -321,6 +321,11 @@ mod.mc_compat = "[26.3, 26.4)"
 deps.neo_loader = "26.3.0.1-beta"
 deps.neo_min = "26.3.0.0-beta"
 deps.fml_range = "[4,)"
+
+[forge."26.3"]
+mod.mc_compat = "[26.3, 26.4)"
+deps.forge_version = "66.0.5"
+deps.forge_min = "66"
 
 # ------------------------------------------------------------------ 26.4 (Java 25, unobfuscated)
 # Resource pack format 104, data pack format 129. pack.mcmeta's max_format has to reach the data one.
