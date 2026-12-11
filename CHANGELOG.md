@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.9.1] - 2026-12-11
+
+### Added
+- Support for Forge on Minecraft 26.3
+
+---
+
 ## [1.9.0] - 2026-12-11
 
 ### Added
