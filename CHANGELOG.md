@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.9.0] - 2026-12-11
 
 ### Added
 - While you're inside a structure, the top-left corner shows which structure and piece you're standing in. Turn it off with /ln hud off or a key you bind
